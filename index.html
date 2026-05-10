@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NutriPlan">
+<meta name="theme-color" content="#0f0f0f">
+<title>NutriPlan — Rolando & Mamá</title>
+<style>
+:root{--bg:#0f0f0f;--surface:#1a1a1a;--surface2:#242424;--border:#2e2e2e;--text:#f0f0f0;--text2:#a0a0a0;--text3:#666;--green:#4ade80;--green-bg:#0d2b18;--green-bd:#1a4a28;--amber:#fbbf24;--amber-bg:#2b1f0a;--amber-bd:#4a3510;--coral:#f87171;--coral-bg:#2b1010;--coral-bd:#4a1f1f;--teal:#2dd4bf;--teal-bg:#0a2422;--teal-bd:#144040;--blue:#60a5fa;--blue-bg:#0d1b2b;--blue-bd:#1a3050;--purple:#c084fc;--purple-bg:#1e0d2b;--purple-bd:#3a1a50;--r:12px;--rs:8px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;overflow-x:hidden;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 0 8px;cursor:pointer;color:var(--text3);font-size:10px;gap:4px;border:none;background:none;}
+.nav-item.active{color:var(--green);}
+.nav-icon{font-size:20px;line-height:1;}
+.page{display:none;padding:0 0 84px;min-height:100vh;}
+.page.active{display:block;}
+.page-header{padding:52px 16px 14px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;}
+.page-title{font-size:21px;font-weight:700;}
+.page-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+.person-tabs{display:flex;gap:8px;padding:12px 16px 0;}
+.ptab{flex:1;padding:10px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;text-align:center;}
+.ptab.ar{background:var(--blue-bg);border-color:var(--blue-bd);color:var(--blue);}
+.ptab.am{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber);}
+.day-scroll{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none;}
+.day-scroll::-webkit-scrollbar{display:none;}
+.day-btn{flex-shrink:0;padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;}
+.day-btn.active{background:var(--green-bg);border-color:var(--green-bd);color:var(--green);}
+.meals-con{padding:0 16px;display:flex;flex-direction:column;gap:10px;}
+.meal-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;}
+.meal-tag{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;margin-bottom:8px;}
+.tg{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.ta{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);}
+.tc{background:var(--coral-bg);color:var(--coral);border:1px solid var(--coral-bd);}
+.tt{background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-bd);}
+.meal-name{font-size:15px;font-weight:600;margin-bottom:4px;}
+.meal-detail{font-size:13px;color:var(--text2);line-height:1.5;}
+.meal-macros{font-size:11px;color:var(--text3);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
+.macro-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 16px;}
+.macro-box{background:var(--surface2);border-radius:var(--rs);padding:10px 8px;text-align:center;}
+.macro-val{font-size:18px;font-weight:700;color:var(--green);}
+.macro-lbl{font-size:10px;color:var(--text3);margin-top:2px;}
+.alert{margin:12px 16px 0;padding:12px 14px;border-radius:var(--rs);font-size:13px;line-height:1.6;border-left:3px solid;}
+.alert strong{display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;}
+.al-a{background:var(--amber-bg);border-color:var(--amber);color:#e5a820;}
+.al-g{background:var(--green-bg);border-color:var(--green);color:#4ade80;}
+.al-b{background:var(--blue-bg);border-color:var(--blue);color:var(--blue);}
+/* shopping */
+.store-tabs{display:flex;gap:8px;padding:12px 16px 0;overflow-x:auto;scrollbar-width:none;}
+.store-tabs::-webkit-scrollbar{display:none;}
+.store-tab{flex-shrink:0;padding:8px 16px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;}
+.store-tab.active{background:var(--blue-bg);border-color:var(--blue-bd);color:var(--blue);}
+.sv{display:none;}.sv.active{display:block;}
+.cat-lbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;padding:16px 16px 8px;}
+.shop-items{padding:0 16px;display:flex;flex-direction:column;gap:6px;}
+.shop-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:12px 14px;cursor:pointer;}
+.shop-item.checked{opacity:.4;}
+.chk{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.shop-item.checked .chk{background:var(--green);border-color:var(--green);}
+.chk-inner{display:none;}
+.shop-item.checked .chk-inner{display:block;color:#000;font-weight:700;}
+.item-info{flex:1;min-width:0;}
+.item-name{font-size:14px;font-weight:500;}
+.item-detail{font-size:12px;color:var(--text2);margin-top:2px;}
+.who-pill{font-size:10px;padding:2px 8px;border-radius:20px;flex-shrink:0;}
+.wb{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.wr{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);}
+.wm{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);}
+.prog-wrap{padding:12px 16px 0;}
+.prog-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px;}
+.prog-track{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--green);border-radius:2px;transition:width .3s;}
+/* rules */
+.rules-sec{padding:16px;}
+.rules-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:12px;}
+.rules-head{padding:12px 14px;background:var(--surface2);font-size:13px;font-weight:600;color:var(--text2);}
+.rule-row{padding:10px 14px;border-top:1px solid var(--border);font-size:13px;line-height:1.5;display:flex;gap:10px;align-items:flex-start;}
+.ri{font-size:15px;flex-shrink:0;margin-top:1px;}
+.ri.ok{color:var(--green);}
+.ri.no{color:var(--coral);}
+.rt{color:var(--text2);}
+.supp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px;}
+.supp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:12px;}
+.supp-name{font-size:13px;font-weight:600;margin-bottom:4px;}
+.supp-detail{font-size:12px;color:var(--text2);line-height:1.4;}
+.sec-lbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;padding:16px 16px 8px;}
+/* meal prep */
+.mp-person-tabs{display:flex;gap:8px;padding:12px 16px 0;}
+.mp-ptab{flex:1;padding:10px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;text-align:center;}
+.mp-ptab.ar{background:var(--blue-bg);border-color:var(--blue-bd);color:var(--blue);}
+.mp-ptab.am{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber);}
+.mp-view{display:none;}.mp-view.active{display:block;}
+.mp-intro{margin:12px 16px 0;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);font-size:13px;color:var(--text2);line-height:1.6;}
+.mp-intro strong{display:block;font-size:14px;color:var(--text);margin-bottom:4px;}
+.mp-step-card{margin:10px 16px 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.mp-step-head{padding:12px 14px;background:var(--surface2);display:flex;align-items:center;gap:10px;}
+.mp-step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.sn-r{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);}
+.sn-m{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);}
+.mp-step-title{font-size:14px;font-weight:600;}
+.mp-step-time{font-size:11px;color:var(--text3);margin-left:auto;}
+.mp-step-body{padding:12px 14px;font-size:13px;color:var(--text2);line-height:1.6;}
+.mp-step-body li{margin-left:14px;margin-top:4px;}
+.mp-tip{margin:10px 16px 0;padding:10px 14px;background:var(--purple-bg);border:1px solid var(--purple-bd);border-radius:var(--rs);font-size:12px;color:var(--purple);line-height:1.5;}
+.mp-tip strong{font-size:13px;display:block;margin-bottom:2px;}
+.mp-storage{margin:10px 16px 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.mp-storage-head{padding:10px 14px;background:var(--surface2);font-size:13px;font-weight:600;color:var(--text2);}
+.mp-storage-row{padding:8px 14px;border-top:1px solid var(--border);font-size:13px;display:flex;justify-content:space-between;align-items:center;}
+.mp-storage-item{color:var(--text);}
+.mp-storage-days{font-size:12px;color:var(--text3);}
+</style>
+</head>
+<body>
+
+<!-- PLAN PAGE -->
+<div class="page active" id="page-plan">
+  <div class="page-header">
+    <div class="page-title">Plan de Nutrición</div>
+    <div class="page-sub">7 días · personalizado para cada uno</div>
+  </div>
+  <div class="person-tabs">
+    <button class="ptab ar" id="pt-r" onclick="switchPerson('r')">💪 Rolando</button>
+    <button class="ptab" id="pt-m" onclick="switchPerson('m')">❤️ Mamá</button>
+  </div>
+  <div id="person-r">
+    <div class="macro-strip">
+      <div class="macro-box"><div class="macro-val">2,450</div><div class="macro-lbl">kcal</div></div>
+      <div class="macro-box"><div class="macro-val">200g</div><div class="macro-lbl">proteína</div></div>
+      <div class="macro-box"><div class="macro-val">270g</div><div class="macro-lbl">carbs</div></div>
+      <div class="macro-box"><div class="macro-val">75g</div><div class="macro-lbl">grasas</div></div>
+    </div>
+    <div class="alert al-g"><strong>Tu protocolo</strong>Ayuno 16:8 · Come 12pm–8pm · Post-gym siempre proteína + carb · Sin aguacate ni mostaza</div>
+    <div class="day-scroll" id="days-r"></div>
+    <div class="meals-con" id="meals-r"></div>
+  </div>
+  <div id="person-m" style="display:none">
+    <div class="macro-strip">
+      <div class="macro-box"><div class="macro-val">1,600</div><div class="macro-lbl">kcal</div></div>
+      <div class="macro-box"><div class="macro-val">120g</div><div class="macro-lbl">proteína</div></div>
+      <div class="macro-box"><div class="macro-val">150g</div><div class="macro-lbl">carbs</div></div>
+      <div class="macro-box"><div class="macro-val">55g</div><div class="macro-lbl">grasas</div></div>
+    </div>
+    <div class="alert al-a"><strong>⚠ Importante</strong>4 comidas al día · Cenar antes de las 7pm · Nunca carbos solos · Caminar 20 min después del almuerzo</div>
+    <div class="day-scroll" id="days-m"></div>
+    <div class="meals-con" id="meals-m"></div>
+  </div>
+</div>
+
+<!-- SHOPPING PAGE -->
+<div class="page" id="page-shop">
+  <div class="page-header">
+    <div class="page-title">Lista de Compras</div>
+    <div class="page-sub">Costco · HEB · Aldi · toca para marcar</div>
+  </div>
+  <div class="store-tabs">
+    <button class="store-tab active" onclick="switchStore('costco',this)">🏪 Costco</button>
+    <button class="store-tab" onclick="switchStore('heb',this)">🥦 HEB</button>
+    <button class="store-tab" onclick="switchStore('aldi',this)">💰 Aldi</button>
+  </div>
+  <div id="sv-costco" class="sv active">
+    <div class="prog-wrap"><div class="prog-row"><span id="c-lbl">0 de 18 marcados</span><span id="c-pct">0%</span></div><div class="prog-track"><div class="prog-fill" id="c-bar" style="width:0%"></div></div></div>
+    <div class="cat-lbl">Proteínas</div><div class="shop-items" id="c-prot"></div>
+    <div class="cat-lbl">Lácteos y huevos</div><div class="shop-items" id="c-lact"></div>
+    <div class="cat-lbl">Carbohidratos y básicos</div><div class="shop-items" id="c-carbs"></div>
+    <div class="cat-lbl">Grasas y extras</div><div class="shop-items" id="c-extras"></div>
+    <div class="cat-lbl">Suplementos</div><div class="shop-items" id="c-supl"></div>
+  </div>
+  <div id="sv-heb" class="sv">
+    <div class="prog-wrap"><div class="prog-row"><span id="h-lbl">0 de 12 marcados</span><span id="h-pct">0%</span></div><div class="prog-track"><div class="prog-fill" id="h-bar" style="width:0%"></div></div></div>
+    <div class="cat-lbl">Vegetales</div><div class="shop-items" id="h-veg"></div>
+    <div class="cat-lbl">Frutas</div><div class="shop-items" id="h-fru"></div>
+    <div class="cat-lbl">Específicos</div><div class="shop-items" id="h-esp"></div>
+  </div>
+  <div id="sv-aldi" class="sv">
+    <div class="prog-wrap"><div class="prog-row"><span id="a-lbl">0 de 8 marcados</span><span id="a-pct">0%</span></div><div class="prog-track"><div class="prog-fill" id="a-bar" style="width:0%"></div></div></div>
+    <div class="cat-lbl">Pantry esenciales</div><div class="shop-items" id="a-pan"></div>
+    <div class="cat-lbl">Snacks y extras</div><div class="shop-items" id="a-snack"></div>
+  </div>
+</div>
+
+<!-- MEAL PREP PAGE -->
+<div class="page" id="page-prep">
+  <div class="page-header">
+    <div class="page-title">Meal Prep Dominical</div>
+    <div class="page-sub">Cocina el domingo · come toda la semana</div>
+  </div>
+  <div class="mp-person-tabs">
+    <button class="mp-ptab ar" id="mpt-r" onclick="switchMpPerson('r')">💪 Rolando</button>
+    <button class="mp-ptab" id="mpt-m" onclick="switchMpPerson('m')">❤️ Mamá</button>
+  </div>
+
+  <div id="mp-r" class="mp-view active">
+    <div class="mp-intro">
+      <strong>Plan Rolando — ~2h domingo</strong>
+      Todo listo para 5 días. Proteínas pre-porcionadas, arroz cocinado, snacks listos. Cada almuerzo se arma en 5 minutos recalentando.
+    </div>
+    <div class="mp-step-card">
+      <div class="mp-step-head"><div class="mp-step-num sn-r">1</div><div class="mp-step-title">Cocinar el arroz blanco</div><div class="mp-step-time">20 min</div></div>
+      <div class="mp-step-body"><ul>
+        <li>5 tazas de arroz crudo → rinde para toda la semana</li>
+        <li>Cocinar con un poco de sal y aceite de oliva</li>
+        <li>Dejar enfriar completamente antes de guardar</li>
+        <li>Dividir en 5 contenedores de 1 taza cada uno</li>
+      </ul></div>
+    </div>
+    <div class="mp-step-card">
+      <div class="mp-step-head"><div class="mp-step-num sn-r">2</div><div class="mp-step-title">Hornear las pechugas de pollo</div><div class="mp-step-time">35 min</div></div>
+      <div class="mp-step-body"><ul>
+        <li>5-6 pechugas · sazonar con ajo en polvo, sal, comino, orégano</li>
+        <li>Horno a 400°F por 22-25 minutos</li>
+        <li>Dejar reposar 5 min antes de cortar</li>
+        <li>Porcionar en 200g cada una y guardar en bolsas</li>
+        <li>2 porciones al freezer si pasarán más de 3 días</li>
+      </ul></div>
+    </div>
+    <div class="mp-step-card">
+      <div class="mp-step-head"><div class="mp-step-num sn-r">3</div><div class="mp-step-title">Hervir los huevos duros</div><div class="mp-step-time">12 min</div></div>
+      <div class="mp-step-body"><ul>
+        <li>12 huevos duros para la semana</li>
+        <li>Agua hirviendo 10-11 minutos exactos</li>
+        <li>Pasar a agua con hielo para frenar la cocción</li>
+        <li>Guardar con cáscara en la nevera — duran 7 días</li>
+      </ul></div>
+    </div>
+    <div class="mp-step-card">
+      <div class="mp-step-head"><div class="mp-step-num sn-r">4</div><div class="mp-step-title">Preparar la carne molida</div><div class="mp-step-time">20 min</div></div>
+      <div class="mp-step-body"><ul>
+        <li>1 lb carne molida 90/10 · cocinar con ajo, cebolla, comino, sal</li>
+        <li>Dividir en 2 porciones de ~200g</li>
+        <li>Usar martes en la pasta y viernes como backup</li>
+      </ul></div>
+    </div>
+    <div class="mp-step-card">
+      <div class="mp-step-head"><div class="mp-step-num sn-r">5</div><div class="mp-step-title">Marinar el salmón</div><div class="mp-step-time">10 min activo</div></div>
+      <div class="mp-step-body"><ul>
+        <li>Porcionar en filetes de 200g · máximo 2 en nevera, resto en freezer</li>
+        <li>Marinada: limón, ajo, sal, aceite de oliva · cubrir y nevera</li>
+        <li>El de lunes y jueves van marinados desde domingo</li>
+        <li>Hornear a 400°F por 12-15 min cuando toque</li>
+      </ul></div>
+    </div>
+    <div class="mp-tip">
+      <strong>🗓 Orden de uso recomendado</strong>
+      Lun: pollo + arroz · Mar: carne molida + pasta (cocinar pasta fresca 10 min) · Mié: tilapia fresca + arroz · Jue: pollo + arroz · Vie: pasta + pollo · Sáb-Dom: cocinar más fresco o repetir favorito
+    </div>
+    <div class="mp-storage">
+      <div class="mp-storage-head">Guía de almacenamiento</div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Arroz cocinado</span><span class="mp-storage-days">5 días nevera</span></div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Pechuga horneada</span><span class="mp-storage-days">4 días nevera / 3 meses freezer</span></div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Huevos duros (con cáscara)</span><span class="mp-storage-days">7 días nevera</span></div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Carne molida cocinada</span><span class="mp-storage-days">3-4 días nevera</span></div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Salmón fresco marinado</span><span class="mp-storage-days">2 días nevera</span></div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Salmón congelado</span><span class="mp-storage-days">3 meses freezer</span></div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+
+  <div id="mp-m" class="mp-view">
+    <div class="mp-intro">
+      <strong>Plan Mamá — ~2.5h domingo</strong>
+      4 comidas al día ya listas o semi-listas. Prioridad: controlar azúcar, sodio y colesterol. Todo cocinado sin sal excesiva, sin fritura.
+    </div>
+    <div class="mp-step-card">
+      <div class="mp-step-head"><div class="mp-step-num sn-m">1</div><div class="mp-step-title">Cocinar el arroz integral</div><div class="mp-step-time">45 min</div></div>
+      <div class="mp-step-body"><ul>
+        <li>3 tazas arroz integral crudo → rinde para toda la semana</li>
+        <li>Cocinar sin sal · agregar ajo y cebolla al agua para sabor</li>
+        <li>Porcionar en ½ taza por contenedor · 6-7 porciones</li>
+        <li>Importante: enfriar completamente antes de guardar — el arroz frío tiene menor índice glucémico</li>
+      </ul></div>
+    </div>
+    <div class="mp-step-card">
+      <div class="mp-step-head"><div class="mp-step-num sn-m">2</div><div class="mp-step-title">Cocinar la avena base</div><div class="mp-step-time">15 min</div></div>
+      <div class="mp-step-body"><ul>
+        <li>Hacer avena en agua para 5 días · 2.5 tazas avena seca</li>
+        <li>Cocinar con canela y sin azúcar</li>
+        <li>Porcionar en ½ taza por contenedor</li>
+        <li>Cada mañana calentar 1 min microondas y agregar la fruta del día</li>
+      </ul></div>
+    </div>
+    <div class="mp-step-card">
+      <div class="mp-step-head"><div class="mp-step-num sn-m">3</div><div class="mp-step-title">Hervir los huevos duros</div><div class="mp-step-time">12 min</div></div>
+      <div class="mp-step-body"><ul>
+        <li>10 huevos duros para la semana · desayunos y meriendas</li>
+        <li>Agua hirviendo 10-11 minutos</li>
+        <li>Guardar con cáscara en nevera — pelar solo al momento de comer</li>
+      </ul></div>
+    </div>
+    <div class="mp-step-card">
+      <div class="mp-step-head"><div class="mp-step-num sn-m">4</div><div class="mp-step-title">Pollo guisado bajo en sodio</div><div class="mp-step-time">40 min</div></div>
+      <div class="mp-step-body"><ul>
+        <li>1.5 lbs de pechuga · cortar en trozos medianos</li>
+        <li>Sofrito base: ajo machacado, cebolla, pimentón, tomate, cilantro</li>
+        <li>NADA de sal — sazonar con comino, orégano, ajo en polvo, limón</li>
+        <li>Cocinar a fuego medio tapado 25 minutos</li>
+        <li>Rinde para almuerzo lunes, martes y jueves</li>
+      </ul></div>
+    </div>
+    <div class="mp-step-card">
+      <div class="mp-step-head"><div class="mp-step-num sn-m">5</div><div class="mp-step-title">Porcionar los pescados</div><div class="mp-step-time">10 min activo</div></div>
+      <div class="mp-step-body"><ul>
+        <li>Tilapia: porciones de 150g · los que no se usan lun/mar → freezer</li>
+        <li>Salmón: 2 filetes de 150g para jue y vie en nevera</li>
+        <li>Marinada sin sal: limón, ajo, orégano, aceite de oliva</li>
+        <li>Al momento de comer: vapor o plancha sin aceite extra</li>
+      </ul></div>
+    </div>
+    <div class="mp-step-card">
+      <div class="mp-step-head"><div class="mp-step-num sn-m">6</div><div class="mp-step-title">Preparar meriendas de la semana</div><div class="mp-step-time">15 min</div></div>
+      <div class="mp-step-body"><ul>
+        <li>5 porciones de yogur griego: ¾ taza en cada contenedor pequeño</li>
+        <li>Agregar chía (1 cda) y canela a cada uno · tapar · nevera</li>
+        <li>5 porciones de pepino en rodajas con limón en bolsas zip</li>
+        <li>Porcionar nueces: 8 unidades por bolsita para 5 días</li>
+      </ul></div>
+    </div>
+    <div class="mp-tip">
+      <strong>⚠ Regla de oro para mamá</strong>
+      Nunca calentar solo el arroz y comerlo solo — siempre agregar la proteína del día al mismo tiempo. Esto evita los picos de azúcar que son peligrosos con su prediabetes.
+    </div>
+    <div class="mp-tip" style="margin-top:8px">
+      <strong>🕐 Horario de comidas mamá</strong>
+      Desayuno 7-8am · Almuerzo 12-1pm · Merienda 3-4pm · Cena 6-6:30pm máximo. Nunca saltarse la merienda — es lo que evita que llegue con hambre a la cena.
+    </div>
+    <div class="mp-storage">
+      <div class="mp-storage-head">Guía de almacenamiento mamá</div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Arroz integral cocinado</span><span class="mp-storage-days">5 días nevera</span></div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Avena cocinada</span><span class="mp-storage-days">5 días nevera</span></div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Pollo guisado</span><span class="mp-storage-days">4 días nevera</span></div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Huevos duros (con cáscara)</span><span class="mp-storage-days">7 días nevera</span></div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Yogur pre-porcionado</span><span class="mp-storage-days">5 días nevera</span></div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Pepino cortado</span><span class="mp-storage-days">3 días nevera</span></div>
+      <div class="mp-storage-row"><span class="mp-storage-item">Tilapia/salmón fresco</span><span class="mp-storage-days">2 días nevera</span></div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- RULES PAGE -->
+<div class="page" id="page-rules">
+  <div class="page-header">
+    <div class="page-title">Reglas del Plan</div>
+    <div class="page-sub">Lo que sí · lo que no · suplementos</div>
+  </div>
+  <div class="rules-sec">
+    <div class="rules-card">
+      <div class="rules-head">💪 Rolando — Lo que sí</div>
+      <div class="rule-row"><div class="ri ok">✓</div><div class="rt">Ventana de comida 12pm–8pm. Café negro sin azúcar en la mañana está OK.</div></div>
+      <div class="rule-row"><div class="ri ok">✓</div><div class="rt">Proteína primero en cada comida. Mínimo 40g por sentada.</div></div>
+      <div class="rule-row"><div class="ri ok">✓</div><div class="rt">Post-gym siempre: proteína + carb rápido (arroz, papa, plátano).</div></div>
+      <div class="rule-row"><div class="ri ok">✓</div><div class="rt">3 litros de agua al día mínimo.</div></div>
+      <div class="rule-row"><div class="ri ok">✓</div><div class="rt">Hambre entre comidas: huevos duros, atún, requesón, almendras.</div></div>
+    </div>
+    <div class="rules-card">
+      <div class="rules-head">🚫 Rolando — Lo que no</div>
+      <div class="rule-row"><div class="ri no">✗</div><div class="rt">Alcohol — bloquea la quema de grasa y destruye la recuperación muscular.</div></div>
+      <div class="rule-row"><div class="ri no">✗</div><div class="rt">Bebidas azucaradas, jugos, sodas.</div></div>
+      <div class="rule-row"><div class="ri no">✗</div><div class="rt">Saltarte la comida post-gym — momento más crítico del día.</div></div>
+      <div class="rule-row"><div class="ri no">✗</div><div class="rt">Vegetales, aguacate, mostaza — ya excluidos del plan.</div></div>
+    </div>
+    <div class="sec-lbl">Suplementos para Rolando</div>
+    <div class="supp-grid">
+      <div class="supp-card"><div class="supp-name">Creatina monohidratada</div><div class="supp-detail">5g al día. El suplemento con más evidencia para músculo y fuerza.</div></div>
+      <div class="supp-card"><div class="supp-name">Proteína Whey</div><div class="supp-detail">Solo si no llegas a 200g con comida. 1 scoop post-gym.</div></div>
+      <div class="supp-card"><div class="supp-name">Vitamina D3 + K2</div><div class="supp-detail">Apoya testosterona, huesos, sistema inmune.</div></div>
+      <div class="supp-card"><div class="supp-name">Magnesio glicinato</div><div class="supp-detail">Antes de dormir. Mejor sueño y recuperación muscular.</div></div>
+    </div>
+    <div class="rules-card" style="margin-top:20px">
+      <div class="rules-head">❤️ Mamá — Reglas por condición médica</div>
+      <div class="rule-row"><div class="ri ok">✓</div><div class="rt"><strong>Tiroides:</strong> Levotiroxina en ayunas, 30-60 min antes del desayuno. Sin soya cerca de la medicación.</div></div>
+      <div class="rule-row"><div class="ri ok">✓</div><div class="rt"><strong>Prediabetes:</strong> Nunca carbohidratos solos. Siempre con proteína o grasa.</div></div>
+      <div class="rule-row"><div class="ri ok">✓</div><div class="rt"><strong>Hipertensión:</strong> Sin sal — cocinar con limón, ajo, especias. Potasio es aliado.</div></div>
+      <div class="rule-row"><div class="ri ok">✓</div><div class="rt"><strong>Colesterol:</strong> Grasas buenas sí (oliva, pescado). Nada frito ni grasa saturada.</div></div>
+      <div class="rule-row"><div class="ri ok">✓</div><div class="rt">4 comidas al día. Cena antes de las 7pm. Caminar 20-30 min después del almuerzo.</div></div>
+    </div>
+    <div class="rules-card">
+      <div class="rules-head">🚫 Mamá — Prohibidos</div>
+      <div class="rule-row"><div class="ri no">✗</div><div class="rt">Azúcar, panela, miel, dulces, jugos — peligroso con prediabetes.</div></div>
+      <div class="rule-row"><div class="ri no">✗</div><div class="rt">Arroz blanco en exceso — máximo ½ taza, siempre con proteína.</div></div>
+      <div class="rule-row"><div class="ri no">✗</div><div class="rt">Comida frita, embutidos, chorizo, tocino.</div></div>
+      <div class="rule-row"><div class="ri no">✗</div><div class="rt">Pan blanco, harina refinada.</div></div>
+      <div class="rule-row"><div class="ri no">✗</div><div class="rt">Sodio excesivo — nada de comidas procesadas o enlatadas.</div></div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchPage('plan',this)"><div class="nav-icon">📋</div><div>Plan</div></button>
+  <button class="nav-item" onclick="switchPage('shop',this)"><div class="nav-icon">🛒</div><div>Compras</div></button>
+  <button class="nav-item" onclick="switchPage('prep',this)"><div class="nav-icon">👨‍🍳</div><div>Meal Prep</div></button>
+  <button class="nav-item" onclick="switchPage('rules',this)"><div class="nav-icon">📌</div><div>Reglas</div></button>
+</nav>
+
+<script>
+const DAYS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const DKEYS=['lun','mar','mie','jue','vie','sab','dom'];
+
+const rM={
+  lun:[
+    {tag:'Almuerzo 12pm',cls:'tg',name:'Arroz con pechuga a la plancha',detail:'1 taza arroz blanco · 200g pechuga · aceite de oliva · sazón',macros:'~700 kcal · 55g prot · 80g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'Atún con galletas de arroz',detail:'1 lata atún en agua · 6-8 galletas de arroz · limón',macros:'~320 kcal · 35g prot · 25g carbs'},
+    {tag:'Cena post-gym 7-8pm',cls:'tc',name:'Salmón al horno + papa',detail:'200g salmón · 1 papa mediana horneada · limón y orégano',macros:'~640 kcal · 50g prot · 40g carbs'},
+  ],
+  mar:[
+    {tag:'Almuerzo 12pm',cls:'tg',name:'Pasta con carne molida',detail:'1.5 tazas pasta cocida · 200g carne magra · tomate natural · ajo',macros:'~750 kcal · 55g prot · 85g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'4 huevos duros + fruta',detail:'4 huevos duros · 1 manzana o naranja',macros:'~370 kcal · 28g prot · 30g carbs'},
+    {tag:'Cena post-gym 7-8pm',cls:'tc',name:'Pechuga a la plancha + plátano',detail:'220g pechuga · 1 plátano maduro · ensalada de tomate',macros:'~620 kcal · 50g prot · 55g carbs'},
+  ],
+  mie:[
+    {tag:'Almuerzo 12pm',cls:'tg',name:'Tilapia + arroz',detail:'220g tilapia a la plancha · 1 taza arroz · limón y cilantro',macros:'~670 kcal · 52g prot · 75g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'Greek yogurt + almendras',detail:'1 taza yogur griego sin azúcar · puño de almendras',macros:'~300 kcal · 22g prot · 18g carbs'},
+    {tag:'Cena post-gym 7-8pm',cls:'tc',name:'Carne asada + papa horneada',detail:'220g carne de res magra · 1 papa grande · tostones 4 piezas',macros:'~780 kcal · 55g prot · 65g carbs'},
+  ],
+  jue:[
+    {tag:'Almuerzo 12pm',cls:'tg',name:'Arroz con pollo guisado',detail:'1 taza arroz · 200g pechuga guisada en salsa natural',macros:'~700 kcal · 52g prot · 80g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'Requesón + galletas de arroz',detail:'½ taza requesón (cottage cheese) · 8 galletas de arroz',macros:'~280 kcal · 20g prot · 28g carbs'},
+    {tag:'Cena post-gym 7-8pm',cls:'tc',name:'Salmón + arroz blanco',detail:'200g salmón a la plancha · 1 taza arroz · limón y cilantro',macros:'~650 kcal · 50g prot · 70g carbs'},
+  ],
+  vie:[
+    {tag:'Almuerzo 12pm',cls:'tg',name:'Pasta con pechuga y queso',detail:'1.5 tazas pasta · 180g pechuga · 30g queso parmesano',macros:'~760 kcal · 52g prot · 88g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'4 huevos revueltos',detail:'4 huevos con aceite de oliva · 2 rebanadas pan integral',macros:'~420 kcal · 30g prot · 28g carbs'},
+    {tag:'Cena post-gym 7-8pm',cls:'tc',name:'Churrasco + plátanos asados',detail:'220g churrasco de res · 1 plátano asado',macros:'~690 kcal · 52g prot · 52g carbs'},
+  ],
+  sab:[
+    {tag:'Almuerzo 12pm',cls:'tg',name:'Pabellón criollo',detail:'200g carne mechada magra · 1 taza arroz · tajadas · queso blanco',macros:'~780 kcal · 50g prot · 85g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'Proteína Whey + fruta',detail:'1 scoop whey con agua · 1 plátano o manzana',macros:'~280 kcal · 28g prot · 30g carbs'},
+    {tag:'Cena 7-8pm',cls:'tc',name:'Pechuga horneada + papas',detail:'220g pechuga al horno con especias · 1 taza papas horneadas',macros:'~620 kcal · 55g prot · 52g carbs'},
+  ],
+  dom:[
+    {tag:'Almuerzo 12pm',cls:'tg',name:'Pernil de cerdo + arroz',detail:'220g pernil sin piel · 1 taza arroz · tajadas',macros:'~780 kcal · 52g prot · 75g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'Atún + galletas de arroz',detail:'1 lata atún en agua · 8 galletas de arroz · limón',macros:'~340 kcal · 33g prot · 28g carbs'},
+    {tag:'Cena 7-8pm',cls:'tc',name:'Huevos revueltos + arepa',detail:'4 huevos con queso blanco · 1 arepa mediana',macros:'~530 kcal · 35g prot · 45g carbs'},
+  ]
+};
+
+const mM={
+  lun:[
+    {tag:'Desayuno 7-8am',cls:'tt',name:'Avena + huevos',detail:'½ taza avena en agua con canela · 2 huevos revueltos · ½ taza frutas',macros:'~380 kcal · 22g prot · 45g carbs'},
+    {tag:'Almuerzo 12-1pm',cls:'tg',name:'Pollo guisado + arroz integral',detail:'150g pechuga guisada · ½ taza arroz integral · ensalada tomate/pepino',macros:'~480 kcal · 38g prot · 45g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'Yogur griego sin azúcar',detail:'¾ taza yogur griego · canela · ½ manzana picada',macros:'~180 kcal · 16g prot · 22g carbs'},
+    {tag:'Cena 6-7pm',cls:'tc',name:'Pescado al vapor + ensalada',detail:'150g tilapia al vapor · ensalada tomate/pepino · 2 tostadas integrales',macros:'~360 kcal · 35g prot · 28g carbs'},
+  ],
+  mar:[
+    {tag:'Desayuno 7-8am',cls:'tt',name:'Arepa integral + queso + huevo',detail:'1 arepa pequeña integral · queso blanco bajo sodio · 2 huevos tibios',macros:'~370 kcal · 24g prot · 38g carbs'},
+    {tag:'Almuerzo 12-1pm',cls:'tg',name:'Tilapia a la plancha + papa',detail:'150g tilapia · ½ papa mediana hervida · tomate en rodajas',macros:'~440 kcal · 36g prot · 38g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'Huevo duro + pepino',detail:'2 huevos duros · pepino en rodajas con limón',macros:'~160 kcal · 14g prot · 6g carbs'},
+    {tag:'Cena 6-7pm',cls:'tc',name:'Sopa de pollo sin fideos',detail:'150g pechuga · caldo casero sin sal · zanahoria · cebolla · cilantro',macros:'~310 kcal · 30g prot · 18g carbs'},
+  ],
+  mie:[
+    {tag:'Desayuno 7-8am',cls:'tt',name:'Avena con claras de huevo',detail:'½ taza avena · 3 claras de huevo cocidas · canela · 1 fruta pequeña',macros:'~350 kcal · 24g prot · 48g carbs'},
+    {tag:'Almuerzo 12-1pm',cls:'tg',name:'Carne molida magra + arroz integral',detail:'120g carne magra · ½ taza arroz integral · pimentón salteado',macros:'~490 kcal · 36g prot · 44g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'Requesón + galletas integrales',detail:'½ taza requesón sin sal · 4 galletas integrales · pepino',macros:'~180 kcal · 15g prot · 18g carbs'},
+    {tag:'Cena 6-7pm',cls:'tc',name:'Huevos revueltos + arepa',detail:'3 huevos · 1 arepa pequeña integral · tomate',macros:'~360 kcal · 22g prot · 30g carbs'},
+  ],
+  jue:[
+    {tag:'Desayuno 7-8am',cls:'tt',name:'Pan integral + huevo',detail:'2 rebanadas pan integral · 2 huevos tibios',macros:'~320 kcal · 18g prot · 36g carbs'},
+    {tag:'Almuerzo 12-1pm',cls:'tg',name:'Salmón horneado + papa',detail:'150g salmón al horno · ½ papa hervida · ensalada tomate/pepino · aceite de oliva',macros:'~480 kcal · 38g prot · 30g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'Yogur griego + nueces',detail:'¾ taza yogur griego sin azúcar · 8 nueces o almendras',macros:'~210 kcal · 16g prot · 12g carbs'},
+    {tag:'Cena 6-7pm',cls:'tc',name:'Pechuga al vapor + arroz integral',detail:'130g pechuga · ½ taza arroz integral · tomate y pepino',macros:'~360 kcal · 36g prot · 32g carbs'},
+  ],
+  vie:[
+    {tag:'Desayuno 7-8am',cls:'tt',name:'Avena + mantequilla de maní',detail:'½ taza avena · 2 cdas mantequilla de maní sin sal · canela · ½ banana',macros:'~390 kcal · 14g prot · 50g carbs'},
+    {tag:'Almuerzo 12-1pm',cls:'tg',name:'Pechuga a la plancha + tostones al horno',detail:'150g pechuga · 2 tostones al horno · ensalada',macros:'~450 kcal · 38g prot · 42g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'Fruta + queso blanco',detail:'1 manzana o pera · 30g queso blanco bajo sodio',macros:'~180 kcal · 10g prot · 22g carbs'},
+    {tag:'Cena 6-7pm',cls:'tc',name:'Atún + ensalada + arepa',detail:'1 lata atún en agua · ensalada tomate/pepino · 1 arepa pequeña integral',macros:'~370 kcal · 34g prot · 28g carbs'},
+  ],
+  sab:[
+    {tag:'Desayuno 7-8am',cls:'tt',name:'Desayuno venezolano saludable',detail:'2 huevos revueltos · 1 arepa pequeña integral · queso blanco bajo sodio',macros:'~380 kcal · 24g prot · 34g carbs'},
+    {tag:'Almuerzo 12-1pm',cls:'tg',name:'Pabellón controlado',detail:'120g carne mechada magra · ½ taza arroz integral · 2 tajadas',macros:'~480 kcal · 34g prot · 50g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'Yogur con canela y chía',detail:'¾ taza yogur griego sin azúcar · canela · 1 cda chía',macros:'~170 kcal · 15g prot · 16g carbs'},
+    {tag:'Cena 6-7pm',cls:'tc',name:'Sopa de pollo casera',detail:'130g pechuga · caldo casero sin sal · zanahoria · cebolla · papa pequeña',macros:'~340 kcal · 32g prot · 28g carbs'},
+  ],
+  dom:[
+    {tag:'Desayuno 7-8am',cls:'tt',name:'Avena + fruta + huevos',detail:'½ taza avena hervida · 2 huevos cocidos · 1 fruta pequeña · canela',macros:'~400 kcal · 24g prot · 50g carbs'},
+    {tag:'Almuerzo 12-1pm',cls:'tg',name:'Pernil magro + papa',detail:'130g pernil sin grasa visible · ½ papa al horno · tomate en rodajas',macros:'~440 kcal · 34g prot · 30g carbs'},
+    {tag:'Merienda 3-4pm',cls:'ta',name:'Pepino + queso + almendras',detail:'Pepino en rodajas · 25g queso blanco bajo sodio · 8 almendras',macros:'~160 kcal · 10g prot · 8g carbs'},
+    {tag:'Cena 6-7pm',cls:'tc',name:'Tilapia con ensalada grande',detail:'150g tilapia al vapor · tomate · pepino · aceite de oliva · limón · 1 arepa pequeña',macros:'~360 kcal · 34g prot · 26g carbs'},
+  ]
+};
+
+const shopData={
+  c:{
+    prot:[
+      {n:'Pechugas de pollo Kirkland',d:'6-7 lbs · la base de ambos planes',w:'both'},
+      {n:'Salmón Atlantic filete',d:'3 lbs · porcionar y parte al freezer',w:'both'},
+      {n:'Carne molida 90/10',d:'4 lbs · magra, menos grasa',w:'both'},
+      {n:'Tilapia filetes congelados',d:'Bolsa grande · cocción rápida',w:'both'},
+      {n:'Atún en agua (paquete)',d:'12-16 latas · merienda rápida Rolando',w:'r'},
+      {n:'Camarones congelados',d:'Bolsa grande · para mamá',w:'m'},
+    ],
+    lact:[
+      {n:'Huevos grandes Kirkland',d:'2 docenas · base del plan ambos',w:'both'},
+      {n:'Greek yogurt Kirkland plain',d:'32oz sin azúcar · para mamá',w:'m'},
+      {n:'Requesón (cottage cheese)',d:'Container grande · merienda Rolando',w:'r'},
+      {n:'Queso blanco bajo sodio',d:'Block grande · para mamá',w:'m'},
+      {n:'Whey protein Kirkland',d:'Si no tienes · para Rolando',w:'r'},
+    ],
+    carbs:[
+      {n:'Arroz blanco Kirkland',d:'25 lbs · base almuerzo Rolando',w:'r'},
+      {n:'Arroz integral',d:'Para mamá · menor índice glucémico',w:'m'},
+      {n:'Pasta (penne o rotini)',d:'Caja grande · para Rolando',w:'r'},
+      {n:'Papas russet',d:'Bolsa 10 lbs · horno y hervidas ambos',w:'both'},
+      {n:'Pan integral 100%',d:'2 bolsas · para mamá',w:'m'},
+    ],
+    extras:[
+      {n:'Aceite de oliva extra virgen',d:'Botella grande · cocción sin sal',w:'both'},
+      {n:'Almendras Kirkland sin sal',d:'Sin azúcar · merienda ambos',w:'both'},
+      {n:'Mantequilla de maní natural',d:'Sin azúcar ni aceite parcial',w:'both'},
+    ],
+    supl:[
+      {n:'Creatina monohidratada',d:'Kirkland o Optimum · 5g/día',w:'r'},
+      {n:'Vitamina D3 2000 IU',d:'Ambos la necesitan en Houston',w:'both'},
+      {n:'Magnesio Kirkland',d:'Para Rolando antes de dormir',w:'r'},
+    ]
+  },
+  h:{
+    veg:[
+      {n:'Tomate roma fresco',d:'6-8 unidades · para ambos',w:'both'},
+      {n:'Pepino',d:'4-5 unidades · merienda mamá',w:'m'},
+      {n:'Pimentón tricolor',d:'1 bolsa · saltear con oliva',w:'m'},
+      {n:'Zanahoria',d:'Bolsa 2 lbs · guisos y vapor',w:'m'},
+      {n:'Ajo fresco',d:'Cabeza o pre-pelado · antihipertensivo',w:'m'},
+      {n:'Cebolla amarilla y morada',d:'3-4 unidades · base de todo',w:'both'},
+    ],
+    fru:[
+      {n:'Manzanas (variedad)',d:'6-8 · bajo IG · para mamá',w:'m'},
+      {n:'Plátanos maduros e inmaduros',d:'Para tajadas y tostones',w:'both'},
+      {n:'Naranja / toronja',d:'4-6 · vitamina C · mamá',w:'m'},
+    ],
+    esp:[
+      {n:'Limones frescos',d:'Bolsa grande · reemplaza la sal',w:'both'},
+      {n:'Canela en polvo',d:'Para avena de mamá',w:'m'},
+      {n:'Cilantro fresco',d:'Para guisos y sopas',w:'both'},
+    ]
+  },
+  a:{
+    pan:[
+      {n:'Avena old-fashioned',d:'Container grande · desayuno mamá',w:'m'},
+      {n:'Aceite de oliva extra virgen',d:'Si Costco no tiene',w:'both'},
+      {n:'Semillas de chía',d:'Para el yogur de mamá',w:'m'},
+      {n:'Arroz integral (backup)',d:'Por si Costco no tiene',w:'m'},
+    ],
+    snack:[
+      {n:'Galletas de arroz sin sal',d:'Merienda Rolando',w:'r'},
+      {n:'Galletas integrales sin azúcar',d:'Para mamá',w:'m'},
+      {n:'Nueces mixtas sin sal',d:'Merienda de mamá',w:'m'},
+      {n:'Especias (comino, orégano, ajo polvo)',d:'Para cocinar sin sal',w:'both'},
+    ]
+  }
+};
+
+const totals={c:18,h:12,a:8};
+const CI=JSON.parse(localStorage.getItem('nc2')||'{}');
+function saveCI(){localStorage.setItem('nc2',JSON.stringify(CI));}
+
+function buildDays(p){
+  const el=document.getElementById('days-'+p);
+  el.innerHTML=DAYS.map((d,i)=>`<button class="day-btn${i===0?' active':''}" onclick="switchDay('${p}','${DKEYS[i]}',this)">${d}</button>`).join('');
+}
+
+function renderMeals(p,data,key){
+  const el=document.getElementById('meals-'+p);
+  el.innerHTML=data[key].map(m=>`<div class="meal-card"><span class="meal-tag ${m.cls}">${m.tag}</span><div class="meal-name">${m.name}</div><div class="meal-detail">${m.detail}</div><div class="meal-macros">${m.macros}</div></div>`).join('');
+}
+
+function switchDay(p,key,btn){
+  const data=p==='r'?rM:mM;
+  renderMeals(p,data,key);
+  btn.parentElement.querySelectorAll('.day-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function switchPerson(p){
+  document.getElementById('person-r').style.display=p==='r'?'block':'none';
+  document.getElementById('person-m').style.display=p==='m'?'block':'none';
+  document.getElementById('pt-r').className='ptab'+(p==='r'?' ar':'');
+  document.getElementById('pt-m').className='ptab'+(p==='m'?' am':'');
+}
+
+function switchMpPerson(p){
+  document.querySelectorAll('.mp-view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('mp-'+p).classList.add('active');
+  document.getElementById('mpt-r').className='mp-ptab'+(p==='r'?' ar':'');
+  document.getElementById('mpt-m').className='mp-ptab'+(p==='m'?' am':'');
+}
+
+function renderShop(cid,items,store,cat){
+  const el=document.getElementById(cid);
+  el.innerHTML=items.map((item,i)=>{
+    const key=store+'-'+cat+'-'+i;
+    const ck=CI[key];
+    const wc=item.w==='both'?'wb':item.w==='r'?'wr':'wm';
+    const wl=item.w==='both'?'Ambos':item.w==='r'?'Rolando':'Mamá';
+    return `<div class="shop-item${ck?' checked':''}" onclick="toggleShop(this,'${store}','${key}')"><div class="chk"><span class="chk-inner">✓</span></div><div class="item-info"><div class="item-name">${item.n}</div><div class="item-detail">${item.d}</div></div><span class="who-pill ${wc}">${wl}</span></div>`;
+  }).join('');
+}
+
+function toggleShop(el,store,key){
+  el.classList.toggle('checked');
+  if(el.classList.contains('checked'))CI[key]=1;else delete CI[key];
+  saveCI();updateProg(store);
+}
+
+function updateProg(store){
+  const count=Object.keys(CI).filter(k=>k.startsWith(store+'-')).length;
+  const total=totals[store];
+  const pct=Math.round((count/total)*100);
+  document.getElementById(store+'-bar').style.width=pct+'%';
+  document.getElementById(store+'-lbl').textContent=count+' de '+total+' marcados';
+  document.getElementById(store+'-pct').textContent=pct+'%';
+}
+
+function switchStore(store,btn){
+  document.querySelectorAll('.sv').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.store-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sv-'+store).classList.add('active');
+  btn.classList.add('active');
+}
+
+function switchPage(page,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  btn.classList.add('active');
+}
+
+buildDays('r');renderMeals('r',rM,'lun');
+buildDays('m');renderMeals('m',mM,'lun');
+renderShop('c-prot',shopData.c.prot,'c','prot');
+renderShop('c-lact',shopData.c.lact,'c','lact');
+renderShop('c-carbs',shopData.c.carbs,'c','carbs');
+renderShop('c-extras',shopData.c.extras,'c','extras');
+renderShop('c-supl',shopData.c.supl,'c','supl');
+renderShop('h-veg',shopData.h.veg,'h','veg');
+renderShop('h-fru',shopData.h.fru,'h','fru');
+renderShop('h-esp',shopData.h.esp,'h','esp');
+renderShop('a-pan',shopData.a.pan,'a','pan');
+renderShop('a-snack',shopData.a.snack,'a','snack');
+['c','h','a'].forEach(updateProg);
+</script>
+</body>
+</html>
